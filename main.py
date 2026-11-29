@@ -969,7 +969,7 @@ def run_single_creator_daily_batch():
         except OSError:
             pass
 
-    print(f"[DAILY RESULT] {scheduled}/4 videos confirmed in Buffer from @viral_ai_toon.")
+    print(f"[DAILY RESULT] {scheduled}/4 videos confirmed in Buffer from @ai.creations235.")
     if scheduled != 4:
         raise RuntimeError(
             f"Daily target not met: only {scheduled}/4 videos were confirmed. "
