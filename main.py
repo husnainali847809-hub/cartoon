@@ -16,7 +16,7 @@ BUFFER_CHANNEL_ID = os.getenv("BUFFER_CHANNEL_ID")
 DOWNLOAD_TEMPLATE = "downloaded_video.%(ext)s"
 # Source accounts: the original account plus the two newly requested accounts.
 TIKTOK_PROFILE_URLS = [
-    "https://www.tiktok.com/@viral_ai_toon",
+    "https://www.tiktok.com/@ai.creations235",
 ]
 SHORTS_OUTPUT = "final_cartoon_video.mp4"
 STATE_FILE = "processed_cartoon_sources.json"
@@ -905,7 +905,7 @@ def get_four_publish_slots(now):
 
 
 def run_single_creator_daily_batch():
-    """Schedule four unposted original-format videos from @viral_ai_toon."""
+    """Schedule four unposted original-format videos from @ai.creations235."""
     import glob
 
     api_key = os.getenv("BUFFER_API_KEY") or BUFFER_ACCESS_TOKEN
@@ -921,7 +921,7 @@ def run_single_creator_daily_batch():
     candidates = get_daily_cartoon_candidates(seen_sources)
     if len(candidates) < 4:
         raise RuntimeError(
-            f"Only {len(candidates)} unused videos were found from @viral_ai_toon; "
+            f"Only {len(candidates)} unused videos were found from @ai.creations235; "
             "the daily target is four. No other source account will be used."
         )
 
@@ -979,7 +979,7 @@ def run_single_creator_daily_batch():
 
 if __name__ == "__main__":
     try:
-        print("[LIVE MODE] Single TikTok source enabled: @viral_ai_toon")
+        print("[LIVE MODE] Single TikTok source enabled: @ai.creations235")
         run_single_creator_daily_batch()
     except Exception as exc:
         print(f"[-] Cartoon automation failed: {exc}")
