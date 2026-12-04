@@ -926,8 +926,8 @@ def run_single_creator_daily_batch():
     candidates = get_daily_cartoon_candidates(seen_sources)
     if len(candidates) < 4:
         raise RuntimeError(
-            f"Only {len(candidates)} unused videos were found from @ai.creations235; "
-            "the daily target is four. No other source account will be used."
+            f"Only {len(candidates)} unused videos were found across the five configured TikTok accounts; "
+            "the daily target is four."
         )
 
     scheduled = 0
