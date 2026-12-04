@@ -14,9 +14,14 @@ BUFFER_ACCESS_TOKEN = os.getenv("BUFFER_ACCESS_TOKEN")  # legacy fallback only
 BUFFER_CHANNEL_ID = os.getenv("BUFFER_CHANNEL_ID")
 
 DOWNLOAD_TEMPLATE = "downloaded_video.%(ext)s"
-# Source accounts: the original account plus the two newly requested accounts.
+# Active TikTok cartoon sources requested by the page owner.
+# Only these five accounts are scanned; the previous AI/cartoon source is disabled.
 TIKTOK_PROFILE_URLS = [
-    "https://www.tiktok.com/@ai.creations235",
+    "https://www.tiktok.com/@tomandjerry",
+    "https://www.tiktok.com/@mashaandthebear_official",
+    "https://www.tiktok.com/@looneytunes",
+    "https://www.tiktok.com/@raksaardd55",
+    "https://www.tiktok.com/@oldxaura",
 ]
 SHORTS_OUTPUT = "final_cartoon_video.mp4"
 STATE_FILE = "processed_cartoon_sources.json"
@@ -109,7 +114,7 @@ def get_viral_cartoon_url(seen_sources=None):
     if not candidates:
         details = " | ".join(account_errors)
         raise RuntimeError(
-            "Teeno TikTok accounts par koi unprocessed video usable view counts ke sath nahi mili."
+            "Configured TikTok cartoon accounts par koi unprocessed video usable view counts ke sath nahi mili."
             + (f" Account errors: {details}" if details else "")
         )
 
@@ -769,7 +774,7 @@ def get_daily_cartoon_candidates(seen_sources, limit=80):
     candidates = []
     for profile_url in TIKTOK_PROFILE_URLS:
         username = profile_url.rstrip("/").split("@")[-1]
-        print(f"[*] Scanning the only configured cartoon source: {profile_url}")
+        print(f"[*] Scanning configured cartoon source: {profile_url}")
         with YoutubeDL(options) as ydl:
             profile = ydl.extract_info(profile_url, download=False)
         for entry in profile.get("entries") or []:
@@ -905,7 +910,7 @@ def get_four_publish_slots(now):
 
 
 def run_single_creator_daily_batch():
-    """Schedule four unposted original-format videos from @ai.creations235."""
+    """Schedule four unposted videos from the five configured cartoon accounts."""
     import glob
 
     api_key = os.getenv("BUFFER_API_KEY") or BUFFER_ACCESS_TOKEN
@@ -969,7 +974,7 @@ def run_single_creator_daily_batch():
         except OSError:
             pass
 
-    print(f"[DAILY RESULT] {scheduled}/4 videos confirmed in Buffer from @ai.creations235.")
+    print(f"[DAILY RESULT] {scheduled}/4 videos confirmed in Buffer from the five configured TikTok accounts.")
     if scheduled != 4:
         raise RuntimeError(
             f"Daily target not met: only {scheduled}/4 videos were confirmed. "
@@ -979,7 +984,7 @@ def run_single_creator_daily_batch():
 
 if __name__ == "__main__":
     try:
-        print("[LIVE MODE] Single TikTok source enabled: @ai.creations235")
+        print("[LIVE MODE] Five configured TikTok cartoon sources enabled: @tomandjerry, @mashaandthebear_official, @looneytunes, @raksaardd55, @oldxaura")
         run_single_creator_daily_batch()
     except Exception as exc:
         print(f"[-] Cartoon automation failed: {exc}")
