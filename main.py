@@ -25,6 +25,7 @@ TIKTOK_PROFILE_URLS = [
 ]
 SHORTS_OUTPUT = "final_cartoon_video.mp4"
 STATE_FILE = "processed_cartoon_sources.json"
+DAILY_MARKER_FILE = "cartoon_daily_batch.json"
 MAX_PART_SECONDS = int(os.getenv("MAX_PART_SECONDS", "300"))  # Never make an episode part longer than 5 minutes
 SHORT_SECONDS = int(os.getenv("SHORT_SECONDS", "60"))
 MAX_SOURCE_SECONDS = int(os.getenv("MAX_SOURCE_SECONDS", "14400"))
@@ -913,6 +914,18 @@ def run_single_creator_daily_batch():
     """Schedule four unposted videos from the five configured cartoon accounts."""
     import glob
 
+    # The primary and backup triggers share this daily success marker.
+    now = datetime.now(ZoneInfo("Asia/Karachi"))
+    today_key = now.date().isoformat()
+    try:
+        with open(DAILY_MARKER_FILE, "r", encoding="utf-8") as handle:
+            marker = json.load(handle)
+        if marker.get("date") == today_key and marker.get("scheduled") == 4:
+            print(f"[DAILY GUARD] Four posts already queued for {today_key}; skipping duplicate run.")
+            return
+    except (OSError, ValueError, TypeError):
+        pass
+
     api_key = os.getenv("BUFFER_API_KEY") or BUFFER_ACCESS_TOKEN
     if not api_key:
         raise RuntimeError("Missing Buffer API key. Configure BUFFER_API_KEY in GitHub Actions secrets.")
@@ -980,6 +993,10 @@ def run_single_creator_daily_batch():
             f"Daily target not met: only {scheduled}/4 videos were confirmed. "
             "Check source availability, file compatibility/size, and Buffer errors."
         )
+
+    with open(DAILY_MARKER_FILE, "w", encoding="utf-8") as handle:
+        json.dump({"date": today_key, "scheduled": scheduled}, handle, indent=2)
+    print(f"[DAILY GUARD] Saved successful batch marker for {today_key}.")
 
 
 if __name__ == "__main__":
