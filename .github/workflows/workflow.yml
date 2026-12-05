@@ -1,7 +1,11 @@
 name: Automated Cartoon Shorts Bot
 
 on:
-  # One daily source scan and Buffer batch run; the script schedules four daily posts.
+  # Run once after workflow maintenance so today's missed batch can be recovered.
+  push:
+    paths:
+      - '.github/workflows/workflow.yml'
+  # Daily source scan and Buffer batch run; the script schedules four daily posts.
   schedule:
     # Primary run: 06:00 Pakistan time.
     - cron: "0 1 * * *"
