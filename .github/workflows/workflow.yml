@@ -3,7 +3,11 @@ name: Automated Cartoon Shorts Bot
 on:
   # One daily source scan and Buffer batch run; the script schedules four daily posts.
   schedule:
+    # Primary run: 06:00 Pakistan time.
     - cron: "0 1 * * *"
+    # Backup run: 07:00 Pakistan time if GitHub misses/delays the primary.
+    # main.py's daily success marker prevents duplicate posts.
+    - cron: "0 2 * * *"
   workflow_dispatch:
 
 permissions:
@@ -41,7 +45,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add processed_cartoon_sources.json cartoon_queue.json
+          git add processed_cartoon_sources.json cartoon_queue.json cartoon_daily_batch.json
           if ! git diff --cached --quiet; then
             git commit -m "Save cartoon posting history and queue"
             git pull --rebase origin main
